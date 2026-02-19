@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semiótica Visual · Actividad 2 — Logos con Doble Lectura</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,300;0,400;0,600;0,700;0,900;1,700&family=Space+Mono:wght@400;700&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:      #040608;
+    --gris1:   #0f151e;
+    --gris2:   #162030;
+    --gris3:   #1c2840;
+    --azul:    #0077cc;
+    --azul2:   #0099ee;
+    --azul3:   #44c0ff;
+    --blanco:  #eef4fa;
+    --verde:   #2a9952;
+    --verde2:  #44cc72;
+    --oro:     #c89010;
+    --oro2:    #edb840;
+    --rojo:    #b01830;
+    --card:    rgba(4,6,8,0.98);
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:var(--bg); color:var(--blanco); font-family:"Raleway",sans-serif; overflow-x:hidden; }
+
+  /* BG GRADIENT */
+  .bg-mesh {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse at 10% 15%, rgba(0,100,200,.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(180,80,20,.05) 0%, transparent 45%),
+      #040608;
+  }
+
+  /* ── MODAL ── */
+  #regModal {
+    position:fixed; inset:0; z-index:9999;
+    background:rgba(2,3,5,.97); display:flex;
+    align-items:center; justify-content:center;
+    padding:20px; backdrop-filter:blur(16px);
+  }
+  .modal-box {
+    background:var(--gris1); border:1px solid rgba(0,119,204,.2);
+    border-top:3px solid var(--azul); border-radius:6px;
+    padding:44px; max-width:430px; width:100%;
+    box-shadow:0 50px 120px rgba(0,0,0,.95);
+    animation:fadeUp .5s ease;
+  }
+  .m-act  { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.4em; color:var(--azul3); text-transform:uppercase; margin-bottom:6px; }
+  .m-tag  { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.35em; color:rgba(238,244,250,.28); text-transform:uppercase; margin-bottom:16px; }
+  .modal-box h2 { font-family:"Barlow",sans-serif; font-size:2.6rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:8px; line-height:1; }
+  .modal-box p  { font-size:.78rem; color:rgba(238,244,250,.36); margin-bottom:28px; line-height:1.7; }
+  .m-field { display:flex; flex-direction:column; gap:5px; margin-bottom:14px; }
+  .m-field label { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.22em; color:rgba(238,244,250,.38); text-transform:uppercase; }
+  .m-field input { background:var(--gris2); border:1px solid rgba(0,119,204,.12); border-radius:3px; padding:12px 14px; font-size:.84rem; color:var(--blanco); font-family:"Raleway",sans-serif; outline:none; transition:border-color .2s; }
+  .m-field input:focus { border-color:rgba(0,153,238,.5); }
+  .m-field input::placeholder { color:rgba(238,244,250,.12); }
+  .m-error { font-size:.72rem; color:rgba(220,80,60,.9); margin-bottom:12px; padding:8px 12px; background:rgba(100,20,10,.12); border:1px solid rgba(100,20,10,.2); border-radius:3px; display:none; }
+  .btn-modal { width:100%; padding:14px; background:var(--azul); border:none; border-radius:3px; font-family:"Barlow",sans-serif; font-size:1.1rem; font-weight:900; font-style:italic; letter-spacing:.08em; text-transform:uppercase; color:var(--blanco); cursor:pointer; transition:all .22s; }
+  .btn-modal:hover { background:var(--azul2); transform:translateY(-2px); box-shadow:0 10px 30px rgba(0,119,204,.4); }
+
+  /* ── HEADER ── */
+  header {
+    position:relative; z-index:10;
+    padding:52px 24px 32px; text-align:center;
+    border-bottom:1px solid rgba(0,119,204,.08);
+  }
+  .h-act { font-family:"Space Mono",monospace; font-size:.54rem; letter-spacing:.5em; color:var(--azul3); text-transform:uppercase; margin-bottom:10px; opacity:0; animation:fadeUp .7s ease .2s forwards; }
+  .h-act span { background:var(--azul); color:#fff; padding:3px 10px; border-radius:3px; font-size:.5rem; letter-spacing:.2em; margin-left:8px; }
+  header h1 { font-family:"Barlow",sans-serif; font-size:clamp(2.2rem,6.5vw,6rem); font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); line-height:.9; opacity:0; animation:fadeUp .7s ease .35s forwards; }
+  .h-accent { color:var(--azul3); }
+  .h-line { width:44px; height:3px; background:linear-gradient(to right,var(--azul),var(--azul3)); margin:14px auto 12px; border-radius:3px; opacity:0; animation:fadeUp .7s ease .5s forwards; }
+  .h-sub { font-family:"Barlow",sans-serif; font-size:clamp(.8rem,1.6vw,1rem); font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:rgba(238,244,250,.22); opacity:0; animation:fadeUp .7s ease .6s forwards; }
+  .h-sub em { color:rgba(68,192,255,.7); font-style:normal; }
+
+  /* ── STUDENT BAR ── */
+  .stu-bar { position:relative; z-index:5; max-width:1340px; margin:22px auto 0; padding:0 24px; opacity:0; animation:fadeUp .7s ease .7s forwards; }
+  .stu-card { background:var(--gris1); border:1px solid rgba(0,119,204,.08); border-left:3px solid var(--azul); border-radius:4px; padding:14px 22px; display:flex; align-items:center; flex-wrap:wrap; gap:16px; }
+  .stu-av { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--azul),#020408); border:2px solid rgba(0,119,204,.3); display:flex; align-items:center; justify-content:center; font-size:.95rem; flex-shrink:0; }
+  .stu-info { flex:1; }
+  .si-lbl { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.28em; color:var(--azul2); text-transform:uppercase; margin-bottom:2px; }
+  .si-name { font-family:"Barlow",sans-serif; font-size:1.1rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); }
+  .si-mail { font-family:"Space Mono",monospace; font-size:.58rem; color:rgba(238,244,250,.25); }
+  .stu-meta { font-family:"Space Mono",monospace; font-size:.48rem; color:rgba(238,244,250,.14); text-align:right; line-height:1.9; margin-left:auto; }
+
+  /* ── MAIN ── */
+  .wrap { position:relative; z-index:5; max-width:1340px; margin:32px auto; padding:0 24px; }
+
+  /* ── THEORY STRIP ── */
+  .theory { background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-top:3px solid var(--azul); border-radius:5px; padding:28px 30px; margin-bottom:34px; opacity:0; animation:fadeUp .7s ease .8s forwards; }
+  .tg { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.38em; color:var(--azul2); text-transform:uppercase; margin-bottom:10px; }
+  .theory h2 { font-family:"Barlow",sans-serif; font-size:1.8rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:12px; }
+  .theory p  { font-size:.83rem; line-height:1.84; color:rgba(238,244,250,.6); margin-bottom:10px; }
+  .tleg-row { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px; }
+  .tleg { display:flex; align-items:center; gap:7px; padding:7px 13px; border-radius:30px; font-family:"Space Mono",monospace; font-size:.54rem; letter-spacing:.07em; text-transform:uppercase; font-weight:700; }
+  .tleg-r  { background:rgba(0,119,204,.1);  border:1.5px solid rgba(0,119,204,.3);  color:var(--azul3); }
+  .tleg-oi { background:rgba(42,153,82,.1);  border:1.5px solid rgba(42,153,82,.3);  color:var(--verde2); }
+  .tleg-oe { background:rgba(200,144,16,.1); border:1.5px solid rgba(200,144,16,.3); color:var(--oro2); }
+  .tleg-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .dot-r { background:var(--azul3); } .dot-oi { background:var(--verde2); } .dot-oe { background:var(--oro2); }
+
+  .type-pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .tpill { padding:6px 14px; border-radius:4px; font-family:"Space Mono",monospace; font-size:.52rem; letter-spacing:.07em; text-transform:uppercase; font-weight:700; display:flex; align-items:center; gap:6px; }
+  .tp-i { background:rgba(42,153,82,.1);  border:1px solid rgba(42,153,82,.28);  color:#70d890; }
+  .tp-x { background:rgba(200,144,16,.1); border:1px solid rgba(200,144,16,.28); color:var(--oro2); }
+  .tp-s { background:rgba(0,119,204,.1);  border:1px solid rgba(0,119,204,.28);  color:var(--azul3); }
+  .tp-dot { width:8px; height:8px; border-radius:50%; }
+
+  /* ── SCORE ── */
+  .score-wrap { background:var(--gris1); border:1px solid rgba(0,119,204,.08); border-radius:4px; padding:13px 18px; display:flex; align-items:center; gap:14px; margin-bottom:30px; opacity:0; animation:fadeUp .7s ease 1s forwards; }
+  .sc-lbl { font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.22em; color:var(--azul2); text-transform:uppercase; white-space:nowrap; }
+  .sc-track { flex:1; height:3px; background:rgba(255,255,255,.04); border-radius:5px; overflow:hidden; }
+  .sc-fill  { height:100%; background:linear-gradient(to right,var(--azul),var(--azul3)); width:0%; transition:width .9s cubic-bezier(.16,1,.3,1); }
+  .sc-num   { font-family:"Space Mono",monospace; font-size:.66rem; color:var(--blanco); white-space:nowrap; }
+
+  /* ── CASE BLOCK ── */
+  .case-block { margin-bottom:50px; opacity:0; animation:fadeUp .7s ease 1s forwards; }
+  .case-hdr { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+  .case-n { font-family:"Barlow",sans-serif; font-size:3.8rem; font-weight:900; font-style:italic; color:rgba(0,119,204,.12); line-height:1; flex-shrink:0; }
+  .case-ttls h2 { font-family:"Barlow",sans-serif; font-size:1.65rem; font-weight:900; font-style:italic; text-transform:uppercase; color:var(--blanco); line-height:1.1; }
+  .case-sub { font-size:.76rem; font-style:italic; color:rgba(238,244,250,.35); margin-top:5px; border-left:2px solid rgba(0,119,204,.25); padding-left:10px; line-height:1.6; }
+  .case-type-badge { display:inline-flex; align-items:center; gap:5px; margin-top:8px; padding:4px 10px; border-radius:3px; font-family:"Space Mono",monospace; font-size:.5rem; text-transform:uppercase; letter-spacing:.1em; font-weight:700; }
+  .badge-i { background:rgba(42,153,82,.1);  border:1px solid rgba(42,153,82,.28);  color:#70d890; }
+  .badge-x { background:rgba(200,144,16,.1); border:1px solid rgba(200,144,16,.28); color:var(--oro2); }
+  .badge-ix { background:rgba(140,80,10,.12); border:1px solid rgba(180,120,20,.25); color:#e0a840; }
+
+  /* ── CASE BODY ── */
+  .case-body { display:grid; grid-template-columns:1fr 1fr; background:var(--gris1); border:1px solid rgba(0,119,204,.08); border-radius:6px; overflow:hidden; }
+  @media(max-width:880px){ .case-body { grid-template-columns:1fr; } }
+
+  /* ── IMAGE ZONE ── */
+  .img-zone { padding:28px; display:flex; flex-direction:column; align-items:center; border-right:1px solid rgba(0,119,204,.06); }
+  @media(max-width:880px){ .img-zone { border-right:none; border-bottom:1px solid rgba(0,119,204,.06); } }
+  .img-frame { position:relative; width:100%; max-width:400px; }
+  .img-frame img { width:100%; display:block; border-radius:5px; box-shadow:0 20px 60px rgba(0,0,0,.7); user-select:none; }
+
+  /* ── HOTSPOT ── */
+  .hs { position:absolute; transform:translate(-50%,-50%); width:38px; height:38px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:20; transition:transform .18s ease; }
+  .hs:hover { transform:translate(-50%,-50%) scale(1.18); }
+  .hs::before { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid currentColor; animation:ring 2.5s ease-in-out infinite; opacity:.8; }
+  .hs::after  { content:""; position:absolute; inset:5px; border-radius:50%; border:1.5px solid currentColor; animation:ring 2.5s ease-in-out infinite .55s; opacity:.45; }
+  .hs-core { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:"Space Mono",monospace; font-size:.52rem; font-weight:700; color:#fff; position:relative; z-index:2; box-shadow:0 3px 12px rgba(0,0,0,.75); text-shadow:0 1px 3px rgba(0,0,0,.9); }
+  .hs-r  { color:var(--azul3); }  .hs-r  .hs-core { background:var(--azul);  border:1.5px solid var(--azul3); }
+  .hs-oi { color:var(--verde2); } .hs-oi .hs-core { background:var(--verde); border:1.5px solid var(--verde2); }
+  .hs-oe { color:var(--oro2); }   .hs-oe .hs-core { background:var(--oro);   border:1.5px solid var(--oro2); }
+  .hs-n  { color:rgba(238,244,250,.45); } .hs-n  .hs-core { background:rgba(15,21,30,.95); border:1.5px solid rgba(238,244,250,.28); }
+
+  /* ── TOOLTIP ── */
+  .hs-tip {
+    position:absolute; pointer-events:none; opacity:0;
+    background:var(--card); border:1px solid rgba(255,255,255,.08);
+    border-radius:8px; padding:14px 16px;
+    min-width:215px; max-width:255px;
+    z-index:200; backdrop-filter:blur(20px);
+    box-shadow:0 22px 60px rgba(0,0,0,.92);
+    text-align:left;
+    transition:opacity .2s, transform .2s;
+    /* default: open upward */
+    left:50%; bottom:calc(100% + 13px);
+    transform:translateX(-50%) translateY(8px);
+  }
+  .hs:hover .hs-tip { opacity:1; transform:translateX(-50%) translateY(0); }
+  /* directions */
+  .tip-down .hs-tip { bottom:auto; top:calc(100% + 13px); transform:translateX(-50%) translateY(-8px); }
+  .tip-down:hover .hs-tip { transform:translateX(-50%) translateY(0); }
+  .tip-left .hs-tip { left:auto; right:calc(100% + 13px); bottom:50%; transform:translateY(50%) translateX(-8px); }
+  .tip-left:hover .hs-tip { transform:translateY(50%) translateX(0); }
+  .tip-right .hs-tip { left:calc(100% + 13px); right:auto; bottom:50%; transform:translateY(50%) translateX(8px); }
+  .tip-right:hover .hs-tip { transform:translateY(50%) translateX(0); }
+
+  .tip-label { font-family:"Space Mono",monospace; font-size:.46rem; letter-spacing:.2em; text-transform:uppercase; margin-bottom:5px; font-weight:700; }
+  .tl-r  { color:var(--azul3); } .tl-oi { color:var(--verde2); } .tl-oe { color:var(--oro2); } .tl-n { color:rgba(238,244,250,.4); }
+  .hs-tip h5 { font-family:"Barlow",sans-serif; font-size:.92rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:4px; }
+  .hs-tip p  { font-size:.7rem; line-height:1.65; color:rgba(238,244,250,.55); }
+
+  /* LEGEND */
+  .img-legend { margin-top:13px; display:flex; flex-wrap:wrap; gap:7px; justify-content:center; max-width:400px; }
+  .il { display:flex; align-items:center; gap:5px; font-family:"Space Mono",monospace; font-size:.5rem; color:rgba(238,244,250,.3); }
+  .il-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+  /* ── ANALYSIS PANEL ── */
+  .analysis { padding:24px; display:flex; flex-direction:column; gap:18px; overflow:hidden; }
+
+  .sec-t { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.38em; color:var(--azul2); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  .sec-t::after { content:""; flex:1; height:1px; background:linear-gradient(to right,rgba(0,119,204,.25),transparent); }
+
+  .tri-row { display:flex; flex-direction:column; gap:6px; }
+  .ti { display:grid; grid-template-columns:100px 1fr; gap:9px; align-items:start; padding:10px 11px; background:rgba(255,255,255,.014); border:1px solid rgba(0,119,204,.06); border-radius:3px; }
+  .ti-lbl { font-family:"Space Mono",monospace; font-size:.5rem; font-weight:700; letter-spacing:.09em; text-transform:uppercase; padding-top:2px; line-height:1.5; }
+  .tl-R  { color:var(--azul3); } .tl-OI { color:var(--verde2); } .tl-OE { color:var(--oro2); } .tl-IN { color:rgba(238,244,250,.38); }
+  .ti-v { font-size:.76rem; line-height:1.66; color:rgba(238,244,250,.58); }
+
+  .ptags { display:flex; flex-wrap:wrap; gap:6px; }
+  .ptag { padding:4px 10px; border-radius:20px; font-family:"Space Mono",monospace; font-size:.5rem; letter-spacing:.07em; text-transform:uppercase; font-weight:700; }
+  .ptag-i { background:rgba(42,153,82,.1);  border:1px solid rgba(42,153,82,.28);  color:#70d890; }
+  .ptag-x { background:rgba(200,144,16,.1); border:1px solid rgba(200,144,16,.28); color:var(--oro2); }
+  .ptag-s { background:rgba(0,119,204,.1);  border:1px solid rgba(0,119,204,.28);  color:var(--azul3); }
+  .ptag-note { font-size:.73rem; line-height:1.66; color:rgba(238,244,250,.44); margin-top:8px; }
+
+  /* ── QUIZ ── */
+  .quiz-wrap { background:rgba(0,0,0,.18); border:1px solid rgba(0,119,204,.06); border-radius:4px; padding:16px; }
+  .quiz-title { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.28em; color:var(--azul2); text-transform:uppercase; margin-bottom:12px; }
+  .quiz-q { background:var(--gris2); border:1px solid rgba(0,119,204,.06); border-radius:4px; padding:15px; margin-bottom:8px; transition:border-color .3s; }
+  .quiz-q.done { border-color:rgba(0,119,204,.2); }
+  .qq-num  { font-family:"Space Mono",monospace; font-size:.46rem; letter-spacing:.22em; color:var(--azul2); text-transform:uppercase; margin-bottom:6px; }
+  .qq-text { font-size:.85rem; font-style:italic; color:var(--blanco); margin-bottom:10px; line-height:1.55; }
+  .qq-text span { color:var(--azul3); font-style:normal; font-weight:700; }
+  .opts { display:flex; flex-direction:column; gap:5px; }
+  .opt { background:rgba(255,255,255,.014); border:1px solid rgba(0,119,204,.07); border-radius:3px; padding:9px 11px; font-size:.77rem; color:rgba(238,244,250,.58); cursor:pointer; transition:all .2s; display:flex; align-items:flex-start; gap:8px; }
+  .opt:hover { background:rgba(0,119,204,.07); border-color:rgba(0,119,204,.25); color:var(--blanco); }
+  .opt.correct   { background:rgba(42,153,82,.1);  border-color:rgba(42,153,82,.3);  color:#88d8a0; pointer-events:none; }
+  .opt.incorrect { background:rgba(160,30,30,.1);  border-color:rgba(160,30,30,.28); color:rgba(240,130,115,.9); pointer-events:none; }
+  .opt.disabled  { pointer-events:none; opacity:.25; }
+  .opt-l { width:19px; height:19px; border-radius:50%; flex-shrink:0; margin-top:1px; background:rgba(0,119,204,.09); border:1px solid rgba(0,119,204,.2); display:flex; align-items:center; justify-content:center; font-family:"Space Mono",monospace; font-size:.5rem; color:var(--azul2); }
+  .opt.correct   .opt-l { background:rgba(42,153,82,.15); border-color:rgba(42,153,82,.35); color:#88d8a0; }
+  .opt.incorrect .opt-l { background:rgba(160,30,30,.14); border-color:rgba(160,30,30,.28); color:rgba(240,130,115,.85); }
+  .quiz-fb { margin-top:9px; padding:11px 13px; border-radius:3px; font-size:.75rem; line-height:1.68; display:none; }
+  .quiz-fb.show { display:block; animation:fadeUp .35s ease; }
+  .quiz-fb.ok   { background:rgba(42,153,82,.07);  border:1px solid rgba(42,153,82,.2);  color:#88d8a0; }
+  .quiz-fb.fail { background:rgba(140,20,20,.08);  border:1px solid rgba(140,20,20,.18); color:rgba(240,130,115,.9); }
+
+  /* ── OPEN Q ── */
+  .open-q { background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-radius:5px; padding:22px; margin-bottom:26px; opacity:0; animation:fadeUp .7s ease 1.2s forwards; }
+  .oq-lbl { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.3em; color:var(--azul2); text-transform:uppercase; margin-bottom:9px; }
+  .open-q h4 { font-family:"Barlow",sans-serif; font-size:1.1rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:6px; }
+  .oq-prompt { font-size:.81rem; line-height:1.76; color:rgba(238,244,250,.48); margin-bottom:13px; }
+  .open-q textarea { width:100%; background:var(--gris2); border:1px solid rgba(0,119,204,.08); border-radius:3px; padding:11px 13px; font-size:.81rem; color:var(--blanco); font-family:"Raleway",sans-serif; outline:none; transition:border-color .2s; resize:vertical; min-height:88px; }
+  .open-q textarea:focus { border-color:rgba(0,153,238,.42); }
+  .open-q textarea::placeholder { color:rgba(238,244,250,.12); }
+  .btn-oq { margin-top:9px; padding:8px 16px; background:rgba(0,119,204,.12); border:1px solid rgba(0,119,204,.26); border-radius:3px; font-family:"Barlow",sans-serif; font-size:.88rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--azul3); cursor:pointer; transition:all .2s; letter-spacing:.04em; }
+  .btn-oq:hover { background:rgba(0,119,204,.22); transform:translateY(-2px); }
+  .oq-fb { margin-top:11px; padding:15px; border-radius:3px; font-size:.78rem; line-height:1.74; display:none; }
+  .oq-fb.show { display:block; animation:fadeUp .35s ease; background:rgba(0,119,204,.055); border:1px solid rgba(0,119,204,.16); color:rgba(238,244,250,.7); }
+  .oq-fb .fb-t { font-family:"Space Mono",monospace; font-size:.48rem; letter-spacing:.2em; color:var(--azul3); text-transform:uppercase; margin-bottom:9px; }
+
+  /* ── SEND ── */
+  .send-sec { background:var(--gris1); border:1px solid rgba(0,119,204,.1); border-radius:5px; padding:26px; margin-bottom:26px; opacity:0; animation:fadeUp .7s ease 1.4s forwards; }
+  .send-sec h3 { font-family:"Barlow",sans-serif; font-size:1.35rem; font-weight:700; font-style:italic; text-transform:uppercase; color:var(--blanco); margin-bottom:14px; }
+  .sf { display:flex; flex-direction:column; gap:4px; margin-bottom:11px; }
+  .sf label { font-family:"Space Mono",monospace; font-size:.46rem; letter-spacing:.2em; color:rgba(238,244,250,.3); text-transform:uppercase; }
+  .sf input, .sf textarea { background:var(--gris2); border:1px solid rgba(0,119,204,.09); border-radius:3px; padding:9px 12px; font-size:.79rem; color:var(--blanco); font-family:"Raleway",sans-serif; outline:none; transition:border-color .2s; }
+  .sf input:focus, .sf textarea:focus { border-color:rgba(0,153,238,.4); }
+  .sf textarea { resize:vertical; min-height:68px; }
+  .send-to { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:13px; padding:8px 12px; background:rgba(0,119,204,.05); border:1px solid rgba(0,119,204,.1); border-radius:3px; }
+  .st-lbl { font-family:"Space Mono",monospace; font-size:.46rem; letter-spacing:.14em; color:var(--azul2); text-transform:uppercase; white-space:nowrap; }
+  .st-badge { background:rgba(238,244,250,.05); border:1px solid rgba(238,244,250,.09); border-radius:20px; padding:3px 10px; font-family:"Space Mono",monospace; font-size:.54rem; color:var(--blanco); }
+  .btn-send { width:100%; padding:13px; background:var(--azul); border:none; border-radius:3px; cursor:pointer; font-family:"Barlow",sans-serif; font-size:1.08rem; font-weight:900; font-style:italic; letter-spacing:.08em; text-transform:uppercase; color:var(--blanco); transition:all .24s; }
+  .btn-send:hover { background:var(--azul2); transform:translateY(-2px); box-shadow:0 8px 26px rgba(0,119,204,.38); }
+  .send-st { margin-top:9px; padding:9px 13px; border-radius:3px; font-size:.76rem; text-align:center; display:none; animation:fadeUp .28s ease; }
+  .send-st.ok   { display:block; background:rgba(42,153,82,.07);  border:1px solid rgba(42,153,82,.2);  color:#88d8a0; }
+  .send-st.fail { display:block; background:rgba(140,20,20,.07);  border:1px solid rgba(140,20,20,.17); color:rgba(240,130,115,.9); }
+
+  footer { position:relative; z-index:5; text-align:center; padding:24px 20px; border-top:1px solid rgba(0,119,204,.06); margin-top:26px; }
+  footer p { font-family:"Space Mono",monospace; font-size:.46rem; letter-spacing:.18em; color:rgba(238,244,250,.1); text-transform:uppercase; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes ring { 0%{ transform:scale(1); opacity:.8; } 100%{ transform:scale(2.9); opacity:0; } }
+  ::-webkit-scrollbar { width:3px; }
+  ::-webkit-scrollbar-thumb { background:rgba(0,119,204,.18); border-radius:4px; }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+
+<!-- ── MODAL ── -->
+<div id="regModal">
+  <div class="modal-box">
+    <div class="m-act">◆ Semiótica Visual</div>
+    <div class="m-tag">Actividad 2 · Logos con Doble Lectura</div>
+    <h2>Registro<br>Estudiante</h2>
+    <p>Ingresa tus datos para comenzar la actividad. Analizarás tres logos institucionales con fallos semióticos usando el modelo triádico de Peirce.</p>
+    <div class="m-field"><label>Nombre completo</label><input id="rName" type="text" placeholder="Ej: María García López"></div>
+    <div class="m-field"><label>Correo electrónico</label><input id="rEmail" type="email" placeholder="Ej: m.garcia@utp.edu.pe"></div>
+    <div class="m-error" id="rErr"></div>
+    <button class="btn-modal" onclick="register()">Iniciar Actividad 2 →</button>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="h-act">◆ Semiótica Visual <span>Actividad 2</span></div>
+  <h1>Logos con<br><span class="h-accent">Doble Lectura</span></h1>
+  <div class="h-line"></div>
+  <div class="h-sub">Falla <em>indicial</em> · Falla <em>icónica-polisémica</em> · Peirce</div>
+</header>
+
+<!-- ── STUDENT BAR ── -->
+<div class="stu-bar">
+  <div class="stu-card">
+    <div class="stu-av">🎓</div>
+    <div class="stu-info">
+      <div class="si-lbl">◆ Estudiante</div>
+      <div class="si-name" id="dName">—</div>
+      <div class="si-mail" id="dEmail">—</div>
+    </div>
+    <div class="stu-meta">Semiótica Visual · Actividad 2 de 3</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ── TEORÍA ── -->
+  <div class="theory">
+    <div class="tg">◆ Recordatorio teórico — Tipos de signo (Peirce)</div>
+    <h2>Dos tipos de falla en esta actividad</h2>
+    <p>En la Actividad 1 analizamos fallas <strong style="color:var(--blanco)">simbólico-tipográficas</strong> e <strong style="color:var(--blanco)">icónicas</strong> básicas. En esta actividad profundizamos en dos mecanismos:</p>
+    <div class="tleg-row">
+      <div class="tleg tleg-r"><div class="tleg-dot dot-r"></div>R — Representamen: forma material del signo</div>
+      <div class="tleg tleg-oi"><div class="tleg-dot dot-oi"></div>OI — Objeto Intencional: lo que el diseñador quiso decir</div>
+      <div class="tleg tleg-oe"><div class="tleg-dot dot-oe"></div>OE — Objeto Emergente: lo que el intérprete realmente ve</div>
+    </div>
+    <div class="type-pills">
+      <div class="tpill tp-x"><div class="tp-dot" style="background:var(--oro2)"></div>Falla INDICIAL — la posición de un elemento señala causalmente algo comprometedor</div>
+      <div class="tpill tp-i"><div class="tp-dot" style="background:#70d890"></div>Falla ICÓNICA-POLISÉMICA — el representamen guarda semejanza con dos objetos a la vez</div>
+    </div>
+    <p style="margin-top:14px; font-size:.78rem;">Pasa el cursor sobre los <strong style="color:var(--blanco)">pulsadores de colores</strong> sobre cada imagen para leer el análisis triádico de cada zona.</p>
+  </div>
+
+  <!-- ── SCORE ── -->
+  <div class="score-wrap">
+    <div class="sc-lbl">◆ Puntaje — Actividad 2</div>
+    <div class="sc-track"><div class="sc-fill" id="scFill"></div></div>
+    <div class="sc-num" id="scNum">0 / 9</div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       CASO 04 — MAMA'S BAKING
+  ════════════════════════════════════ -->
+  <div class="case-block">
+    <div class="case-hdr">
+      <div class="case-n">04</div>
+      <div class="case-ttls">
+        <h2>Mama's Baking</h2>
+        <div class="case-sub">"A esta pobre mujer ¡se le están quemando sus partes íntimas! La pastelería de Salónica, Grecia, retiró el isotipo tras las críticas."</div>
+        <div class="case-type-badge badge-x">⚡ Falla indicial — posición señala zona íntima</div>
+      </div>
+    </div>
+
+    <div class="case-body">
+      <!-- IMAGEN + HOTSPOTS -->
+      <div class="img-zone">
+        <div class="img-frame">
+          <img src="Mama_s_Baking.jpg" alt="Mama's Baking logo">
+
+          <!-- R: silueta entera -->
+          <div class="hs hs-r tip-right" style="top:28%; left:36%;">
+            <div class="hs-core">R</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-r">◆ Representamen</div>
+              <h5>Silueta femenina con horno integrado</h5>
+              <p>Figura negra estilizada que combina la forma de una mujer con un horno empotrado en su cuerpo. La llama naranja es el elemento focal del signo. Esta es la forma material completa.</p>
+            </div>
+          </div>
+
+          <!-- OI: mamá repostera -->
+          <div class="hs hs-oi tip-right" style="top:10%; left:36%;">
+            <div class="hs-core">OI</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-oi">◆ Objeto Intencional</div>
+              <h5>Mamá repostera hogareña</h5>
+              <p>El diseñador buscaba representar una figura materna cálida que hornea con amor. El horno integrado pretendía ser un recurso visual creativo que fusionaba mujer y panadería.</p>
+            </div>
+          </div>
+
+          <!-- OE: llama en zona pélvica -->
+          <div class="hs hs-oe tip-right" style="top:60%; left:36%;">
+            <div class="hs-core">OE</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-oe">◆ Objeto Emergente</div>
+              <h5>Llama en zona pélvica femenina</h5>
+              <p>La llama queda posicionada exactamente en la zona genital de la silueta. Su posición actúa como <em>índice</em>: señala causalmente lo que ocurre en esa zona del cuerpo. La lectura íntima-dolorosa es inevitable.</p>
+            </div>
+          </div>
+
+          <!-- N: nombre -->
+          <div class="hs hs-n tip-down" style="top:50%; left:78%;">
+            <div class="hs-core" style="font-size:.42rem;">NOM</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-n">◆ Nombre del Logo</div>
+              <h5>mama's baking</h5>
+              <p><strong style="color:var(--azul3)">Símbolo</strong> correcto: convención lingüística que asocia la marca con una pastelería casera. La crisis está solo en el ícono, no en el nombre.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="img-legend">
+          <div class="il"><div class="il-dot" style="background:var(--azul3)"></div>R = Representamen</div>
+          <div class="il"><div class="il-dot" style="background:var(--verde2)"></div>OI = Obj. Intencional</div>
+          <div class="il"><div class="il-dot" style="background:var(--oro2)"></div>OE = Obj. Emergente</div>
+          <div class="il"><div class="il-dot" style="background:rgba(238,244,250,.3)"></div>NOM = Nombre</div>
+        </div>
+      </div>
+
+      <!-- ANÁLISIS -->
+      <div class="analysis">
+        <div>
+          <div class="sec-t">◆ Relación triádica</div>
+          <div class="tri-row">
+            <div class="ti"><div class="ti-lbl tl-R">🔵 Representamen</div><div class="ti-v">Silueta femenina negra con horno integrado. La llama naranja queda posicionada en la zona pélvica de la figura: ese es el representamen problemático.</div></div>
+            <div class="ti"><div class="ti-lbl tl-OI">🟢 Obj. Intencional</div><div class="ti-v">Figura materna que hornea con amor. El diseñador fusionó visualmente mujer y horno buscando originalidad y calidez para la pastelería.</div></div>
+            <div class="ti"><div class="ti-lbl tl-OE">🟡 Obj. Emergente</div><div class="ti-v">La posición de la llama actúa como índice de una quemadura en partes íntimas femeninas. La lectura corporal-dolorosa domina sobre la culinaria.</div></div>
+            <div class="ti"><div class="ti-lbl tl-IN">⬜ Interpretante</div><div class="ti-v">Incomodidad inmediata y risa nerviosa. La pastelería reconoció el error y retiró el isotipo. El intérprete no puede ya pensar en hornear al ver la imagen.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-t">◆ Clasificación Peirce</div>
+          <div class="ptags">
+            <span class="ptag ptag-i">Ícono — silueta femenina</span>
+            <span class="ptag ptag-x">Índice — llama señala zona corporal</span>
+            <span class="ptag ptag-s">Símbolo — nombre correcto</span>
+          </div>
+          <p class="ptag-note">La silueta es un <strong style="color:#70d890">ícono</strong>. La llama y su posición dentro del cuerpo actúan como <strong style="color:var(--oro2)">índice</strong>: señala causalmente lo que ocurre en esa zona. El nombre es <strong style="color:var(--azul3)">símbolo</strong> correcto. El error fue integrar el horno <em>dentro</em> del cuerpo femenino en lugar de representarlo como elemento separado.</p>
+        </div>
+
+        <!-- QUIZ 04 -->
+        <div class="quiz-wrap">
+          <div class="quiz-title">◆ Preguntas de comprensión — Caso 04</div>
+
+          <div class="quiz-q" id="q1">
+            <div class="qq-num">Pregunta 01 de 09</div>
+            <div class="qq-text">La llama en Mama's Baking genera el objeto emergente principalmente por actuar como signo de tipo:</div>
+            <div class="opts">
+              <div class="opt" data-q="1" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>Símbolo, porque el fuego representa culturalmente la pasión por la cocina.</div>
+              <div class="opt" data-q="1" data-ok="true"  onclick="ans(this)"><span class="opt-l">B</span>Índice, porque su posición señala causalmente una zona corporal específica, indicando lo que ocurre en ella.</div>
+              <div class="opt" data-q="1" data-ok="false" onclick="ans(this)"><span class="opt-l">C</span>Ícono, porque la llama se parece visualmente a un horno de panadería.</div>
+              <div class="opt" data-q="1" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Símbolo, porque el fuego es una convención arbitraria del sector gastronómico.</div>
+            </div>
+            <div class="quiz-fb" id="fb1"></div>
+          </div>
+
+          <div class="quiz-q" id="q2">
+            <div class="qq-num">Pregunta 02 de 09</div>
+            <div class="qq-text">¿Cuál habría sido la <span>solución semiótica</span> correcta para el isotipo de Mama's Baking?</div>
+            <div class="opts">
+              <div class="opt" data-q="2" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>Eliminar el nombre y mantener solo la silueta femenina sin el horno.</div>
+              <div class="opt" data-q="2" data-ok="false" onclick="ans(this)"><span class="opt-l">B</span>Cambiar el nombre a uno sin connotaciones domésticas.</div>
+              <div class="opt" data-q="2" data-ok="true"  onclick="ans(this)"><span class="opt-l">C</span>Separar el ícono del horno del cuerpo de la figura, eliminando el índice de posición comprometedora.</div>
+              <div class="opt" data-q="2" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Usar solo tipografía, eliminando cualquier representación icónica.</div>
+            </div>
+            <div class="quiz-fb" id="fb2"></div>
+          </div>
+
+          <div class="quiz-q" id="q3">
+            <div class="qq-num">Pregunta 03 de 09</div>
+            <div class="qq-text">¿Qué elemento del sistema triádico es el responsable directo de la crisis en Mama's Baking?</div>
+            <div class="opts">
+              <div class="opt" data-q="3" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>El objeto intencional: la figura de mamá repostera no es adecuada para una pastelería.</div>
+              <div class="opt" data-q="3" data-ok="false" onclick="ans(this)"><span class="opt-l">B</span>El nombre: "mama's baking" tiene connotaciones corporales inapropiadas.</div>
+              <div class="opt" data-q="3" data-ok="true"  onclick="ans(this)"><span class="opt-l">C</span>El representamen: la integración espacial del horno dentro del cuerpo genera un índice de posición no controlado.</div>
+              <div class="opt" data-q="3" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>El interpretante: el público griego tiene sensibilidad cultural diferente.</div>
+            </div>
+            <div class="quiz-fb" id="fb3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       CASO 05 — WOMEN'S NETWORK
+  ════════════════════════════════════ -->
+  <div class="case-block">
+    <div class="case-hdr">
+      <div class="case-n">05</div>
+      <div class="case-ttls">
+        <h2>Women's Network · Australia</h2>
+        <div class="case-sub">"El Departamento del Primer Ministro y Gabinete de Australia se disculpó públicamente. Porque es una figura que las mujeres seguramente adorarán."</div>
+        <div class="case-type-badge badge-i">◈ Falla icónica-polisémica — ironía semiótica máxima</div>
+      </div>
+    </div>
+
+    <div class="case-body">
+      <div class="img-zone">
+        <div class="img-frame">
+          <img src="women_s_network.jpg" alt="Women's Network Australia logo">
+
+          <!-- R: la forma púrpura -->
+          <div class="hs hs-r tip-down" style="top:30%; left:50%;">
+            <div class="hs-core">R</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-r">◆ Representamen</div>
+              <h5>Forma oval alargada en degradado púrpura</h5>
+              <p>La combinación de la letra "W" cursiva con una forma redondeada alargada en degradado púrpura oscuro. Esta morfología es el representamen icónico problemático.</p>
+            </div>
+          </div>
+
+          <!-- OI: red femenina -->
+          <div class="hs hs-oi tip-right" style="top:70%; left:14%;">
+            <div class="hs-core">OI</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-oi">◆ Objeto Intencional</div>
+              <h5>Red profesional femenina del gobierno</h5>
+              <p>El diseñador buscaba representar modernidad, empoderamiento y profesionalismo femenino para el Departamento del Primer Ministro. El púrpura fue elegido como símbolo del feminismo.</p>
+            </div>
+          </div>
+
+          <!-- OE: silueta masculina -->
+          <div class="hs hs-oe tip-left" style="top:30%; left:86%;">
+            <div class="hs-core">OE</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-oe">◆ Objeto Emergente</div>
+              <h5>Silueta de órgano sexual masculino</h5>
+              <p>La morfología oval alargada de la forma genera semejanza icónica involuntaria con un órgano masculino. La ironía semiótica es máxima: un logo para empoderar mujeres produce el objeto opuesto.</p>
+            </div>
+          </div>
+
+          <!-- N: texto institucional -->
+          <div class="hs hs-n tip-down" style="top:86%; left:50%;">
+            <div class="hs-core" style="font-size:.42rem;">NOM</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-n">◆ Nombre del Logo</div>
+              <h5>Women's Network</h5>
+              <p>El nombre es un <strong style="color:var(--azul3)">símbolo</strong> correcto. El color púrpura también es un <strong style="color:var(--azul3)">símbolo</strong> del feminismo por convención cultural. La falla está exclusivamente en la morfología de la forma icónica.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="img-legend">
+          <div class="il"><div class="il-dot" style="background:var(--azul3)"></div>R = Representamen</div>
+          <div class="il"><div class="il-dot" style="background:var(--verde2)"></div>OI = Obj. Intencional</div>
+          <div class="il"><div class="il-dot" style="background:var(--oro2)"></div>OE = Obj. Emergente</div>
+          <div class="il"><div class="il-dot" style="background:rgba(238,244,250,.3)"></div>NOM = Nombre</div>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <div>
+          <div class="sec-t">◆ Relación triádica</div>
+          <div class="tri-row">
+            <div class="ti"><div class="ti-lbl tl-R">🔵 Representamen</div><div class="ti-v">Forma ovalada alargada en degradado púrpura oscuro con "W" cursiva en la base. La morfología de la figura es el representamen problemático.</div></div>
+            <div class="ti"><div class="ti-lbl tl-OI">🟢 Obj. Intencional</div><div class="ti-v">Red profesional femenina del Departamento del Primer Ministro de Australia. Modernidad, empoderamiento, profesionalismo.</div></div>
+            <div class="ti"><div class="ti-lbl tl-OE">🟡 Obj. Emergente</div><div class="ti-v">La morfología icónica oval-alargada genera semejanza con anatomía masculina. El objeto emergente contradice directamente la misión del logo.</div></div>
+            <div class="ti"><div class="ti-lbl tl-IN">⬜ Interpretante</div><div class="ti-v">Escándalo institucional. El gobierno australiano se disculpó públicamente y retiró el logo. Antítesis semiótica perfecta: el signo destruye lo que debía construir.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-t">◆ Clasificación Peirce</div>
+          <div class="ptags">
+            <span class="ptag ptag-i">Ícono — forma morfológica ambigua</span>
+            <span class="ptag ptag-s">Símbolo — color púrpura / feminismo</span>
+            <span class="ptag ptag-s">Símbolo — nombre correcto</span>
+          </div>
+          <p class="ptag-note">La falla es puramente <strong style="color:#70d890">icónica</strong>: la forma ovalada guarda semejanza involuntaria con un objeto anatómico masculino. El color púrpura funciona correctamente como <strong style="color:var(--azul3)">símbolo</strong> del feminismo (convención cultural). Paradoja: el símbolo correcto y el ícono incorrecto coexisten en el mismo representamen.</p>
+        </div>
+
+        <!-- QUIZ 05 -->
+        <div class="quiz-wrap">
+          <div class="quiz-title">◆ Preguntas de comprensión — Caso 05</div>
+
+          <div class="quiz-q" id="q4">
+            <div class="qq-num">Pregunta 04 de 09</div>
+            <div class="qq-text">¿En qué nivel del sistema triádico se origina la falla del logo de Women's Network?</div>
+            <div class="opts">
+              <div class="opt" data-q="4" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>En el objeto, porque la red de mujeres no es un objeto semiótico válido.</div>
+              <div class="opt" data-q="4" data-ok="true"  onclick="ans(this)"><span class="opt-l">B</span>En el representamen: la morfología de la forma icónica genera semejanza involuntaria con anatomía masculina, produciendo un interpretante opuesto al buscado.</div>
+              <div class="opt" data-q="4" data-ok="false" onclick="ans(this)"><span class="opt-l">C</span>En el interpretante, porque las mujeres australianas no comprenden el diseño moderno.</div>
+              <div class="opt" data-q="4" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>En el símbolo: el color púrpura no representa adecuadamente el feminismo.</div>
+            </div>
+            <div class="quiz-fb" id="fb4"></div>
+          </div>
+
+          <div class="quiz-q" id="q5">
+            <div class="qq-num">Pregunta 05 de 09</div>
+            <div class="qq-text">El color púrpura en el logo funciona como <span>símbolo</span> porque:</div>
+            <div class="opts">
+              <div class="opt" data-q="5" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>El color se parece visualmente a las mujeres (relación icónica).</div>
+              <div class="opt" data-q="5" data-ok="false" onclick="ans(this)"><span class="opt-l">B</span>El púrpura señala causalmente la presencia de una red femenina (relación indicial).</div>
+              <div class="opt" data-q="5" data-ok="true"  onclick="ans(this)"><span class="opt-l">C</span>Su asociación con el movimiento feminista es una convención cultural arbitraria, no semejanza ni causalidad natural.</div>
+              <div class="opt" data-q="5" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Es el único elemento del logo que no genera doble lectura.</div>
+            </div>
+            <div class="quiz-fb" id="fb5"></div>
+          </div>
+
+          <div class="quiz-q" id="q6">
+            <div class="qq-num">Pregunta 06 de 09</div>
+            <div class="qq-text">¿Por qué la falla de Women's Network es una "<span>ironía semiótica máxima</span>"?</div>
+            <div class="opts">
+              <div class="opt" data-q="6" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>Porque el nombre "Women's Network" es irónico en el contexto australiano.</div>
+              <div class="opt" data-q="6" data-ok="false" onclick="ans(this)"><span class="opt-l">B</span>Porque el color púrpura es un símbolo culturalmente inapropiado.</div>
+              <div class="opt" data-q="6" data-ok="true"  onclick="ans(this)"><span class="opt-l">C</span>Porque el objeto emergente (silueta masculina) contradice directamente el objeto intencional (empoderamiento femenino), generando el interpretante opuesto a la misión institucional.</div>
+              <div class="opt" data-q="6" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Porque la "W" cursiva no funciona como ícono de "Women's".</div>
+            </div>
+            <div class="quiz-fb" id="fb6"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       CASO 06 — ISLAMIC UNDERSTANDING INSTITUTE
+  ════════════════════════════════════ -->
+  <div class="case-block">
+    <div class="case-hdr">
+      <div class="case-n">06</div>
+      <div class="case-ttls">
+        <h2>Islamic Understanding Institute</h2>
+        <div class="case-sub">"Quizá fue el subconsciente del diseñador. Lo que iba a ser la silueta de una mezquita, acabaron siendo órganos sexuales."</div>
+        <div class="case-type-badge badge-i">◈ Falla icónica-polisémica — contexto religioso e institucional</div>
+      </div>
+    </div>
+
+    <div class="case-body">
+      <div class="img-zone">
+        <div class="img-frame">
+          <img src="IslamicA.png" alt="Islamic Understanding Institute logo">
+
+          <!-- R: arquitectura islámica -->
+          <div class="hs hs-r tip-down" style="top:28%; left:55%;">
+            <div class="hs-core">R</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-r">◆ Representamen</div>
+              <h5>Silueta arquitectónica de mezquita</h5>
+              <p>Contorno lineal en tinta granate: minarete vertical a la izquierda y dos cúpulas semiesféricas con pequeñas torres. La composición arquitectónica entera es el representamen problemático.</p>
+            </div>
+          </div>
+
+          <!-- OI: mezquita / espiritualidad -->
+          <div class="hs hs-oi tip-right" style="top:20%; left:62%;">
+            <div class="hs-core">OI</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-oi">◆ Objeto Intencional</div>
+              <h5>Mezquita — arquitectura islámica sagrada</h5>
+              <p>El diseñador quiso representar la mezquita islámica mediante sus elementos más reconocibles: cúpulas y minarete. El ícono debía evocar espiritualidad, sabiduría y cultura islámica.</p>
+            </div>
+          </div>
+
+          <!-- OE: semejanza anatómica -->
+          <div class="hs hs-oe tip-left" style="top:58%; left:80%;">
+            <div class="hs-core">OE</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-oe">◆ Objeto Emergente</div>
+              <h5>Semejanza con genitales masculinos</h5>
+              <p>Las dos cúpulas redondeadas flanqueando el minarete vertical generan semejanza icónica involuntaria con anatomía masculina. Una vez activada la lectura, es imposible ignorarla.</p>
+            </div>
+          </div>
+
+          <!-- N: nombre institucional -->
+          <div class="hs hs-n" style="top:90%; left:50%;">
+            <div class="hs-core" style="font-size:.42rem;">NOM</div>
+            <div class="hs-tip">
+              <div class="tip-label tl-n">◆ Nombre del Logo</div>
+              <h5>Islamic Understanding Institute</h5>
+              <p>Funciona como <strong style="color:var(--azul3)">símbolo</strong> correcto. El marco rectangular actúa también como convención de sello institucional. La falla está exclusivamente en el representamen icónico arquitectónico.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="img-legend">
+          <div class="il"><div class="il-dot" style="background:var(--azul3)"></div>R = Representamen</div>
+          <div class="il"><div class="il-dot" style="background:var(--verde2)"></div>OI = Obj. Intencional</div>
+          <div class="il"><div class="il-dot" style="background:var(--oro2)"></div>OE = Obj. Emergente</div>
+          <div class="il"><div class="il-dot" style="background:rgba(238,244,250,.3)"></div>NOM = Nombre</div>
+        </div>
+      </div>
+
+      <div class="analysis">
+        <div>
+          <div class="sec-t">◆ Relación triádica</div>
+          <div class="tri-row">
+            <div class="ti"><div class="ti-lbl tl-R">🔵 Representamen</div><div class="ti-v">Silueta lineal en granate: minarete vertical a la izquierda y dos cúpulas con pequeñas cúpulas sobre ellas. La composición completa es el representamen.</div></div>
+            <div class="ti"><div class="ti-lbl tl-OI">🟢 Obj. Intencional</div><div class="ti-v">Mezquita islámica: arquitectura sagrada que evoca espiritualidad, sabiduría y el mandato educativo del instituto.</div></div>
+            <div class="ti"><div class="ti-lbl tl-OE">🟡 Obj. Emergente</div><div class="ti-v">Las dos cúpulas circulares y el minarete erecto generan semejanza con genitales masculinos. La lectura anatómica es inevitable y de una gravedad institucional extrema.</div></div>
+            <div class="ti"><div class="ti-lbl tl-IN">⬜ Interpretante</div><div class="ti-v">Asombro y burla. Especialmente grave por el contexto religioso. El interpretante generado contradice radicalmente la dignidad y solemnidad que la institución requiere.</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="sec-t">◆ Clasificación Peirce</div>
+          <div class="ptags">
+            <span class="ptag ptag-i">Ícono — silueta arquitectónica</span>
+            <span class="ptag ptag-i">Ícono — semejanza anatómica involuntaria</span>
+            <span class="ptag ptag-s">Símbolo — nombre institucional</span>
+          </div>
+          <p class="ptag-note">Falla exclusivamente <strong style="color:#70d890">icónica</strong>: dos lecturas de semejanza simultáneas. El representamen arquitectónico guarda semejanza con su objeto intencional (mezquita) <em>y también</em> con un objeto anatómico. Misma mecánica que Junior Jazz (Actividad 1): polisemia icónica. La diferencia es el contexto: la gravedad es mayor por la dimensión religiosa e institucional.</p>
+        </div>
+
+        <!-- QUIZ 06 -->
+        <div class="quiz-wrap">
+          <div class="quiz-title">◆ Preguntas de comprensión — Caso 06</div>
+
+          <div class="quiz-q" id="q7">
+            <div class="qq-num">Pregunta 07 de 09</div>
+            <div class="qq-text">El Islamic Understanding Institute comparte mecánica semiótica con Junior Jazz Dance (Actividad 1). ¿Cuál es esa mecánica compartida?</div>
+            <div class="opts">
+              <div class="opt" data-q="7" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>Ambos fallan porque sus nombres son símbolos inapropiados culturalmente.</div>
+              <div class="opt" data-q="7" data-ok="false" onclick="ans(this)"><span class="opt-l">B</span>Ambos presentan falla indicial: la postura de los elementos señala una acción equivocada.</div>
+              <div class="opt" data-q="7" data-ok="true"  onclick="ans(this)"><span class="opt-l">C</span>Ambos presentan polisemia icónica: el mismo representamen guarda semejanza con dos objetos distintos, generando dos lecturas icónicas en conflicto simultáneo.</div>
+              <div class="opt" data-q="7" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Ambos tienen una falla simbólico-tipográfica en el nombre de la institución.</div>
+            </div>
+            <div class="quiz-fb" id="fb7"></div>
+          </div>
+
+          <div class="quiz-q" id="q8">
+            <div class="qq-num">Pregunta 08 de 09</div>
+            <div class="qq-text">¿Por qué la falla del Islamic Understanding Institute es <span>contextualmente más grave</span> que la de Junior Jazz Dance?</div>
+            <div class="opts">
+              <div class="opt" data-q="8" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>Porque el diseño del instituto usa más colores y por tanto más representamenes en conflicto.</div>
+              <div class="opt" data-q="8" data-ok="true"  onclick="ans(this)"><span class="opt-l">B</span>Porque el interpretante emergente (connotación sexual) contradice de forma aguda los valores de solemnidad, espiritualidad y autoridad institucional religiosa que el logo debe transmitir.</div>
+              <div class="opt" data-q="8" data-ok="false" onclick="ans(this)"><span class="opt-l">C</span>Porque la arquitectura es más difícil de representar icónicamente que figuras humanas.</div>
+              <div class="opt" data-q="8" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Porque el nombre del instituto amplifica el error icónico al ser un símbolo religioso.</div>
+            </div>
+            <div class="quiz-fb" id="fb8"></div>
+          </div>
+
+          <div class="quiz-q" id="q9">
+            <div class="qq-num">Pregunta 09 de 09 · Síntesis Actividad 2</div>
+            <div class="qq-text">Comparando los tres casos de esta actividad, ¿cuál presenta una falla de naturaleza <span>diferente</span> a las otras dos?</div>
+            <div class="opts">
+              <div class="opt" data-q="9" data-ok="false" onclick="ans(this)"><span class="opt-l">A</span>Women's Network, porque es el único logo gubernamental.</div>
+              <div class="opt" data-q="9" data-ok="true"  onclick="ans(this)"><span class="opt-l">B</span>Mama's Baking, porque su falla es indicial (posición que señala zona corporal), mientras Women's Network e Islamic Institute presentan falla icónica-polisémica (semejanza morfológica).</div>
+              <div class="opt" data-q="9" data-ok="false" onclick="ans(this)"><span class="opt-l">C</span>Islamic Understanding Institute, porque es el único con contexto religioso.</div>
+              <div class="opt" data-q="9" data-ok="false" onclick="ans(this)"><span class="opt-l">D</span>Los tres tienen exactamente el mismo tipo de falla semiótica.</div>
+            </div>
+            <div class="quiz-fb" id="fb9"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PREGUNTA ABIERTA ── -->
+  <div class="open-q">
+    <div class="oq-lbl">◆ Pregunta abierta — Síntesis Actividad 2</div>
+    <h4>Análisis comparativo: los tres casos</h4>
+    <p class="oq-prompt">Usando los pulsadores sobre las imágenes como referencia, compara los tres logos de esta actividad. ¿Cuáles comparten mecánica semiótica y cuál es diferente? Usa los términos: representamen, objeto intencional, objeto emergente, interpretante, ícono, índice, símbolo. Justifica tu agrupación.</p>
+    <textarea id="openAns" placeholder="Ej: Mama's Baking falla a nivel indicial porque... Women's Network e Islamic Institute fallan a nivel icónico porque..."></textarea>
+    <button class="btn-oq" onclick="checkOpen()">→ Ver retroalimentación docente</button>
+    <div class="oq-fb" id="oqFb"></div>
+  </div>
+
+  <!-- ── ENVÍO ── -->
+  <div class="send-sec">
+    <div class="tg">◆ Entregar actividad</div>
+    <h3>Enviar al docente</h3>
+    <div class="send-to">
+      <span class="st-lbl">Para:</span>
+      <span class="st-badge" id="studentBadge">— estudiante —</span>
+      <span class="st-badge">docente@utp.edu.pe</span>
+    </div>
+    <div class="sf"><label>Estudiante</label><input id="sName" type="text" readonly style="background:rgba(255,255,255,.012);color:rgba(238,244,250,.35);cursor:default;"></div>
+    <div class="sf"><label>Correo</label><input id="sEmail" type="text" readonly style="background:rgba(255,255,255,.012);color:rgba(238,244,250,.35);cursor:default;"></div>
+    <div class="sf"><label>Reflexión personal</label><textarea id="sNote" placeholder="¿Qué diferencia identificas entre una falla indicial y una falla icónica-polisémica? ¿Cómo lo aplicarías en tu trabajo de diseño?"></textarea></div>
+    <button class="btn-send" onclick="send()">✉ Enviar Actividad 2</button>
+    <div class="send-st" id="sendSt"></div>
+  </div>
+
+</div>
+
+<footer>
+  <p>Semiótica Visual · Actividad 2 · Peirce · Ícono · Índice · Símbolo · UTP · Diseño y Comunicación</p>
+</footer>
+
+<script>
+/* ── REGISTRO ── */
+let sName = "", sEmail = "";
+function register() {
+  const n = document.getElementById("rName").value.trim();
+  const e = document.getElementById("rEmail").value.trim();
+  if (!n) { err("Por favor ingresa tu nombre completo."); return; }
+  if (!e || !/^[^@]+@[^@]+\.[^@]+$/.test(e)) { err("Ingresa un correo electrónico válido."); return; }
+  sName = n; sEmail = e;
+  document.getElementById("dName").textContent  = n;
+  document.getElementById("dEmail").textContent = e;
+  document.getElementById("sName").value  = n;
+  document.getElementById("sEmail").value = e;
+  document.getElementById("studentBadge").textContent = e;
+  const m = document.getElementById("regModal");
+  m.style.transition = "opacity .3s"; m.style.opacity = "0";
+  setTimeout(() => { m.style.display = "none"; }, 300);
+}
+function err(msg) {
+  const el = document.getElementById("rErr");
+  el.textContent = msg; el.style.display = "block";
+  setTimeout(() => { el.style.display = "none"; }, 3500);
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && document.getElementById("regModal").style.display !== "none") register();
+});
+
+/* ── FEEDBACKS ── */
+const FB = {
+  1: {
+    ok:   "✓ Correcto. La llama actúa como índice porque su posición espacial dentro de la silueta señala causalmente lo que ocurre en esa zona del cuerpo femenino. No es semejanza (no sería icónica) ni convención (no sería simbólica): es una señal directa de presencia en un lugar corporal concreto.",
+    fail: "✗ La llama no funciona aquí como ícono (no se parece anatómicamente a nada por sí sola) ni como símbolo (no existe convención cultural que asocie fuego con partes íntimas). Actúa como índice porque su posición dentro de la silueta señala directamente la zona pélvica e indica lo que allí ocurre."
+  },
+  2: {
+    ok:   "✓ Exacto. La solución era rediseñar la relación espacial. Separar el horno como elemento autónomo (al lado de la figura, como un delantal, o como elemento decorativo externo) habría preservado el objeto intencional sin generar el índice de posición comprometedora. El vínculo mujer-horno seguiría presente.",
+    fail: "✗ Eliminar el nombre o usar solo tipografía no resuelve el problema semiótico. El error estaba en la posición del horno integrado dentro del cuerpo. La solución era rediseñar la relación espacial entre ambos elementos, manteniendo el vínculo mujer-horno pero eliminando el índice de posición íntimo."
+  },
+  3: {
+    ok:   "✓ Muy bien. El representamen es el punto de falla: la integración espacial del horno dentro del cuerpo crea un índice de posición no controlado. El objeto intencional era válido y el nombre es correcto. Reformular el representamen —separar espacialmente los elementos— habría resuelto la crisis.",
+    fail: "✗ El objeto intencional (mamá repostera) es perfectamente válido. El nombre no tiene connotaciones corporales. La sensibilidad cultural no es el factor determinante. El responsable directo es el representamen: la posición del horno dentro del cuerpo genera un índice que señala una zona corporal íntima."
+  },
+  4: {
+    ok:   "✓ Correcto. La falla está en el representamen: la morfología de la forma ovalada alargada. No en el objeto, no en el nombre, no en la capacidad de comprensión del intérprete. El representamen icónico fue diseñado sin controlar qué otros objetos podría evocar por semejanza morfológica.",
+    fail: "✗ El objeto intencional es válido. El intérprete australiano tiene plena capacidad de comprensión. El color púrpura es un símbolo feminista correcto. La falla está en el representamen: la forma ovalada alargada activa inevitablemente una semejanza icónica con anatomía masculina."
+  },
+  5: {
+    ok:   "✓ Exacto. El color púrpura es un símbolo porque su relación con el feminismo es arbitraria y convencional: no hay parecido visual con mujeres (no es icónica) ni conexión causal (no es indicial). Es el resultado de una convención cultural histórica construida desde los movimientos de sufragio del siglo XX.",
+    fail: "✗ La asociación púrpura-feminismo no es natural (icónica) ni causal (indicial). Es el resultado de una convención cultural histórica: eso es exactamente la definición peirciana de símbolo. La asociación funciona porque compartimos un código cultural, no por semejanza ni por causalidad."
+  },
+  6: {
+    ok:   "✓ Preciso. La ironía semiótica máxima ocurre cuando el objeto emergente contradice directamente el objeto intencional. Aquí la contradicción es perfecta: se buscaba empoderar a las mujeres y el representamen genera la imagen de anatomía masculina. El signo produce lo opuesto a su misión.",
+    fail: "✗ La ironía no está en el nombre ni en el color (ambos correctos). Está en que el objeto emergente (forma anatómica masculina) contradice directamente el objeto intencional (empoderamiento femenino). Es una antítesis semiótica: el signo destruye exactamente lo que debía construir."
+  },
+  7: {
+    ok:   "✓ Exacto. Ambos casos son ejemplos de polisemia icónica: el mismo representamen guarda semejanza con dos objetos distintos simultáneamente. En Junior Jazz es la ilusión figura-fondo; en el Instituto Islámico es la semejanza morfológica entre cúpulas/minarete y anatomía. Misma mecánica, distinto contexto.",
+    fail: "✗ No comparten falla indicial ni simbólico-tipográfica. La mecánica compartida es la polisemia icónica: el representamen (figuras danzantes / arquitectura de mezquita) guarda semejanza con dos objetos a la vez. El intérprete no puede desactivar voluntariamente una de las dos lecturas icónicas."
+  },
+  8: {
+    ok:   "✓ Muy bien. La diferencia no es técnica sino contextual. La mecánica semiótica es la misma (polisemia icónica). Pero el delta entre el objeto intencional (espiritualidad / conocimiento islámico) y el emergente (connotación sexual) es especialmente agudo en el contexto de una institución religiosa y académica.",
+    fail: "✗ La cantidad de colores no es semiótica. La dificultad de representar arquitectura tampoco. La diferencia de gravedad está en el contexto: el interpretante emergente contradice de manera especialmente violenta los valores de solemnidad, espiritualidad y dignidad que una institución religiosa debe proyectar."
+  },
+  9: {
+    ok:   "✓ Correcto. Mama's Baking presenta falla indicial: la posición de la llama señala causalmente una zona corporal. Women's Network e Islamic Understanding Institute presentan falla icónica-polisémica: sus representamenes guardan semejanza morfológica involuntaria con objetos anatómicos. Dos mecanismos distintos.",
+    fail: "✗ El contexto (gubernamental / religioso) no determina el tipo de falla semiótica. La falla de Mama's Baking es de naturaleza indicial (posición que señala zona corporal). La de Women's Network e Islamic Institute es icónica-polisémica (semejanza morfológica con dos objetos). Tipos de signo distintos, mecánicas distintas."
+  }
+};
+
+let score = 0, done = new Array(10).fill(false);
+function ans(el) {
+  const q = parseInt(el.dataset.q);
+  if (done[q]) return;
+  done[q] = true;
+  const ok = el.dataset.ok === "true";
+  document.querySelectorAll(`.opt[data-q="${q}"]`).forEach(o => {
+    if (o.dataset.ok === "true") o.classList.add("correct");
+    else if (o === el && !ok) o.classList.add("incorrect");
+    else o.classList.add("disabled");
+  });
+  const fb = document.getElementById("fb"+q);
+  fb.textContent = ok ? FB[q].ok : FB[q].fail;
+  fb.className = "quiz-fb show " + (ok ? "ok" : "fail");
+  document.getElementById("q"+q).classList.add("done");
+  if (ok) score++;
+  document.getElementById("scFill").style.width = (score/9*100)+"%";
+  document.getElementById("scNum").textContent  = score+" / 9";
+}
+
+/* ── PREGUNTA ABIERTA ── */
+function checkOpen() {
+  const v = document.getElementById("openAns").value.trim();
+  const fb = document.getElementById("oqFb");
+  if (!v || v.length < 40) {
+    fb.className = "oq-fb show";
+    fb.innerHTML = '<div class="fb-t">◆ Aviso</div><p>Escribe un análisis más desarrollado. Agrupa los 3 casos por tipo de falla y usa los términos: representamen, objeto emergente, ícono, índice, símbolo.</p>';
+    return;
+  }
+  fb.className = "oq-fb show";
+  fb.innerHTML = `<div class="fb-t">◆ Retroalimentación docente — Síntesis Actividad 2</div>
+<p>Los tres logos de esta actividad se agrupan en <strong style="color:var(--blanco)">dos tipos de falla semiótica</strong>:</p><br>
+<p><strong style="color:var(--oro2)">FALLA INDICIAL — Mama's Baking:</strong><br>
+Un elemento del representamen (la llama) actúa como <em>índice</em>: señala causalmente lo que ocurre en una zona corporal específica. El error fue integrar el horno <em>dentro</em> del cuerpo de la figura en lugar de representarlo como elemento externo. La posición espacial es el factor determinante.</p><br>
+<p><strong style="color:#70d890">FALLA ICÓNICA-POLISÉMICA — Women's Network + Islamic Understanding Institute:</strong><br>
+El representamen guarda semejanza morfológica simultánea con dos objetos distintos. En Women's Network la forma ovalada evoca anatomía masculina (ironía máxima para una red de mujeres). En el Islamic Institute las cúpulas y el minarete evocan lo mismo. Misma mecánica que Junior Jazz Dance (Actividad 1), pero con mayor gravedad contextual por la dimensión institucional y religiosa.</p><br>
+<p><strong style="color:var(--blanco)">Lo que los tres comparten:</strong> el diseñador no anticipó el <em>objeto emergente</em> que el representamen generaría en el intérprete real. Controlaron el objeto intencional, no el representamen. El signo no controla su lectura.</p>`;
+}
+
+/* ── ENVÍO ── */
+function send() {
+  if (!sName || !sEmail) { showSt("⚠ Primero debes registrarte.", false); return; }
+  const sc = document.getElementById("scNum").textContent;
+  const note = document.getElementById("sNote").value.trim();
+  const open = document.getElementById("openAns").value.trim();
+  const subj = encodeURIComponent("Semiótica Visual — Actividad 2 | " + sName);
+  const body = encodeURIComponent(
+    "SEMIÓTICA VISUAL — ACTIVIDAD 2: LOGOS CON DOBLE LECTURA\n" +
+    "========================================================\n\n" +
+    "ESTUDIANTE: " + sName + "\nCORREO: " + sEmail + "\nPUNTAJE: " + sc + "\n\n" +
+    "CASOS ANALIZADOS (pulsadores sobre imagen):\n" +
+    "04 Mama's Baking\n" +
+    "   R: Silueta femenina + horno integrado\n" +
+    "   OI: Mamá repostera hogareña\n" +
+    "   OE: Llama en zona pélvica — falla INDICIAL\n\n" +
+    "05 Women's Network (Australia)\n" +
+    "   R: Forma oval alargada en degradado púrpura\n" +
+    "   OI: Red profesional femenina del gobierno\n" +
+    "   OE: Semejanza morfológica con anatomía masculina — falla ICÓNICA-POLISÉMICA\n\n" +
+    "06 Islamic Understanding Institute\n" +
+    "   R: Silueta de mezquita (cúpulas + minarete)\n" +
+    "   OI: Arquitectura islámica sagrada\n" +
+    "   OE: Cúpulas + minarete erecto = semejanza anatómica — falla ICÓNICA-POLISÉMICA\n\n" +
+    (open ? "ANÁLISIS COMPARATIVO:\n" + open + "\n\n" : "") +
+    (note ? "REFLEXIÓN:\n" + note + "\n\n" : "") +
+    "Actividad interactiva de Semiótica Visual · UTP"
+  );
+  window.location.href = "mailto:docente@utp.edu.pe?cc=" + encodeURIComponent(sEmail) + "&subject=" + subj + "&body=" + body;
+  showSt("✓ Se abrió tu cliente de correo. Verifica los destinatarios y presiona enviar.", true);
+}
+
+function showSt(msg, ok) {
+  const el = document.getElementById("sendSt");
+  el.textContent = msg;
+  el.className = "send-st " + (ok ? "ok" : "fail");
+  setTimeout(() => { el.style.display = "none"; el.className = "send-st"; }, 6000);
+}
+</script>
+</body>
+</html>
